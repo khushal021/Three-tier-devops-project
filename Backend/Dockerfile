@@ -11,4 +11,6 @@ COPY . .
 
 EXPOSE 5000
 
+USER node
+
 CMD ["node", "Server.js"]
