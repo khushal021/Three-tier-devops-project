@@ -9,6 +9,25 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=three-tier-devops \
+                            -Dsonar.projectName=Three-Tier-DevOps \
+                            -Dsonar.sources=Backend,frontend/src \
+                            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/** \
+                            -Dsonar.sourceEncoding=UTF-8
+                        """
+                    }
+                }
+            }
+        }
+
         stage('Build Backend') {
             steps {
                 sh 'docker build -t three-tier-backend:latest ./Backend'
@@ -23,8 +42,8 @@ pipeline {
 
         stage('Deploy') {
             environment {
-    DB_PASSWORD = credentials('db-password')
-}
+                DB_PASSWORD = credentials('db-password')
+            }
             steps {
                 echo 'Starting application deployment'
 
