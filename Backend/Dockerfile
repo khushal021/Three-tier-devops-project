@@ -7,7 +7,7 @@ COPY package*.json ./
 
 RUN npm install --omit=dev
 
-COPY . .
+COPY --chown=node:node Server.js db.js ./
 
 EXPOSE 5000
 
