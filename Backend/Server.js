@@ -4,9 +4,13 @@ const db = require("./db");
 const cors = require("cors");
 
 const app = express();
+app.disable("x-powered-by");
 const PORT = 5000;
 
-app.use(cors());
+app.use(cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173"
+}));
+
 app.use(express.json());
 
 app.get("/", (req, res) => {

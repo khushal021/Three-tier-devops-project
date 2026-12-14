@@ -18,9 +18,9 @@ function App() {
     }
   };
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+useEffect(() => {
+    void fetchUsers();
+}, []);
 
   const addUser = async (e) => {
     e.preventDefault();
