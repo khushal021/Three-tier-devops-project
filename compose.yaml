@@ -1,0 +1,30 @@
+
+services:
+  backend:
+    build:
+      context: ./Backend
+    container_name: backend-app
+    restart: unless-stopped
+    env_file:
+      - ./Backend/.env
+    ports:
+      - "5000:5000"
+    networks:
+      - three-tier-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: dockerfile
+    container_name: frontend-app
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - three-tier-network
+
+networks:
+  three-tier-network:
+    external: true

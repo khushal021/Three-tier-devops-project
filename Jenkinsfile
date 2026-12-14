@@ -40,6 +40,24 @@ pipeline {
             }
         }
 
+        stage('Trivy Security Scan') {
+            steps {
+                echo 'Scanning Backend and Frontend Docker images'
+
+                sh '''
+                    docker run --rm \
+                        -v /var/run/docker.sock:/var/run/docker.sock \
+                        aquasec/trivy:0.77.0 \
+                        image three-tier-backend:latest
+
+                    docker run --rm \
+                        -v /var/run/docker.sock:/var/run/docker.sock \
+                        aquasec/trivy:0.77.0 \
+                        image three-tier-frontend:latest
+                '''
+            }
+        }
+
         stage('Deploy') {
             environment {
                 DB_PASSWORD = credentials('db-password')
