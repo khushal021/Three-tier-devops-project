@@ -36,7 +36,7 @@ pipeline {
 
         stage('Build Frontend') {
             steps {
-                sh 'docker build -t three-tier-frontend:latest ./frontend'
+        sh 'docker build -f ./frontend/dockerfile -t three-tier-frontend:latest ./frontend'
             }
         }
 
@@ -59,35 +59,34 @@ pipeline {
         }
 
         stage('Deploy') {
-            environment {
-                DB_PASSWORD = credentials('db-password')
-            }
-            steps {
-                echo 'Starting application deployment'
-
-                sh '''
-                    docker rm -f frontend-app backend-app
-
-                    docker run -d \
-                        --name backend-app \
-                        --network three-tier-network \
-                        -p 5000:5000 \
-                        -e DB_HOST=mysql-db \
-                        -e DB_USER=root \
-                        -e DB_PASSWORD="$DB_PASSWORD" \
-                        -e DB_NAME=three_tier_db \
-                        -e DB_PORT=3306 \
-                        three-tier-backend:latest
-
-                    docker run -d \
-                        --name frontend-app \
-                        --network three-tier-network \
-                        -p 5173:5173 \
-                        three-tier-frontend:latest
-                '''
-            }
-        }
+    environment {
+        DB_PASSWORD = credentials('db-password')
     }
+    steps {
+        echo 'Starting application deployment'
+
+        sh '''
+            docker rm -f frontend-app backend-app || true
+
+            docker run -d \
+                --name backend-app \
+                --network three-tier-network \
+                -p 5000:5000 \
+                -e DB_HOST=mysql-db \
+                -e DB_USER=root \
+                -e DB_PASSWORD="$DB_PASSWORD" \
+                -e DB_NAME=three_tier_db \
+                -e DB_PORT=3306 \
+                three-tier-backend:latest
+
+            docker run -d \
+                --name frontend-app \
+                --network three-tier-network \
+                -p 5173:80 \
+                three-tier-frontend:latest
+        '''
+    }
+}
 
     post {
         success {
